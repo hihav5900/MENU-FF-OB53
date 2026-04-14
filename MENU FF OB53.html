@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Mod Menu UI</title>
+    <style>
+        /* CSS Reset & Biến màu */
+        :root {
+            --bg-color: #1a1a2e;
+            --panel-bg: #16213e;
+            --text-color: #e94560;
+            --text-light: #ffffff;
+            --accent-color: #0f3460;
+            --toggle-on: #00d2ff;
+            --toggle-off: #4a4e69;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: #000;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: radial-gradient(circle at center, #222 0%, #000 100%);
+        }
+
+        /* Khung Menu Chính */
+        .mod-menu {
+            position: absolute;
+            top: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 320px;
+            background: var(--bg-color);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), 0 0 15px rgba(233, 69, 96, 0.2);
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            z-index: 9999;
+        }
+
+        /* Header (Thanh tiêu đề kéo thả) */
+        .menu-header {
+            background: var(--accent-color);
+            color: var(--text-light);
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: grab;
+            font-weight: bold;
+            font-size: 16px;
+            border-bottom: 2px solid var(--text-color);
+        }
+
+        .menu-header:active {
+            cursor: grabbing;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 18px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .close-btn:hover {
+            color: var(--text-color);
+        }
+
+        /* Tabs (Chuyển trang) */
+        .tabs {
+            display: flex;
+            background: var(--panel-bg);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px 0;
+            background: transparent;
+            border: none;
+            color: #888;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab-btn.active {
+            color: var(--text-color);
+            border-bottom: 2px solid var(--text-color);
+            background: rgba(233, 69, 96, 0.1);
+        }
+
+        /* Nội dung Content */
+        .content-area {
+            padding: 15px;
+            height: 250px;
+            overflow-y: auto;
+            color: var(--text-light);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Thiết kế Toggle (Nút bật tắt) */
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: var(--toggle-off);
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        input:checked + .slider {
+            background-color: var(--toggle-on);
+            box-shadow: 0 0 10px var(--toggle-on);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+        /* Thiết kế Slider (Thanh trượt) */
+        .slider-container {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 15px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: var(--text-color);
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 0 8px var(--text-color);
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: var(--toggle-off);
+            border-radius: 2px;
+        }
+
+        /* Thiết kế Nút Config */
+        .config-btn {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: transparent;
+            border: 1px solid var(--text-color);
+            color: var(--text-light);
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .config-btn:hover {
+            background: var(--text-color);
+            box-shadow: 0 0 15px rgba(233, 69, 96, 0.5);
+        }
+
+        .config-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Tùy chỉnh thanh cuộn */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: var(--panel-bg); }
+        ::-webkit-scrollbar-thumb { background: var(--text-color); border-radius: 2px; }
+    </style>
+</head>
+<body>
+
+    <div class="mod-menu" id="modMenu">
+        <div class="menu-header" id="menuHeader">
+            <span>⚙️ SYSTEM DEMO</span>
+            <button class="close-btn" id="closeBtn">✖</button>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="aim-tab">Aim</button>
+            <button class="tab-btn" data-tab="drag-tab">Drag</button>
+            <button class="tab-btn" data-tab="config-tab">Config</button>
+        </div>
+
+        <div class="content-area">
+            
+            <div id="aim-tab" class="tab-content active">
+                <div class="setting-item">
+                    <span>Target Lock</span>
+                    <label class="switch">
+                        <input type="checkbox">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <span>Auto Fire</span>
+                    <label class="switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <span>Fov Circle</span>
+                    <label class="switch">
+                        <input type="checkbox">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div id="drag-tab" class="tab-content">
+                <div class="slider-container">
+                    <div class="slider-header">
+                        <span>Drag Sensitivity</span>
+                        <span id="sensValue">85%</span>
+                    </div>
+                    <input type="range" id="sensRange" min="0" max="100" value="85">
+                </div>
+                <div class="slider-container">
+                    <div class="slider-header">
+                        <span>Smoothness</span>
+                        <span id="smoothValue">50%</span>
+                    </div>
+                    <input type="range" id="smoothRange" min="0" max="100" value="50">
+                </div>
+                <div class="setting-item">
+                    <span>Invert Y Axis</span>
+                    <label class="switch">
+                        <input type="checkbox">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div id="config-tab" class="tab-content">
+                <p style="margin-bottom: 15px; font-size: 13px; color: #aaa; text-align: center;">Choose your preset</p>
+                <button class="config-btn" onclick="alert('Loaded Config x35')">Apply Config [x35]</button>
+                <button class="config-btn" onclick="alert('Loaded Config x70')">Apply Config [x70]</button>
+                <button class="config-btn" onclick="alert('Loaded Config x140')">Apply Config [x140]</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // 1. Xử lý chuyển đổi qua lại giữa các Tab
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Xóa active hiện tại
+                tabBtns.forEach(b => b.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+
+                // Thêm active cho tab được click
+                btn.classList.add('active');
+                const targetId = btn.getAttribute('data-tab');
+                document.getElementById(targetId).classList.add('active');
+            });
+        });
+
+        // 2. Xử lý hiển thị giá trị thanh trượt (Slider)
+        const updateSliderValue = (inputId, displayId) => {
+            const input = document.getElementById(inputId);
+            const display = document.getElementById(displayId);
+            input.addEventListener('input', () => {
+                display.innerText = input.value + '%';
+            });
+        };
+        updateSliderValue('sensRange', 'sensValue');
+        updateSliderValue('smoothRange', 'smoothValue');
+
+        // 3. Xử lý kéo thả (Drag & Drop) Menu
+        const menu = document.getElementById('modMenu');
+        const header = document.getElementById('menuHeader');
+        
+        let isDragging = false;
+        let currentX, currentY, initialX, initialY;
+        let xOffset = 0, yOffset = 0;
+
+        header.addEventListener('mousedown', dragStart);
+        document.addEventListener('mousemove', drag);
+        document.addEventListener('mouseup', dragEnd);
+        
+        // Hỗ trợ cảm ứng trên điện thoại
+        header.addEventListener('touchstart', dragStart, {passive: false});
+        document.addEventListener('touchmove', drag, {passive: false});
+        document.addEventListener('touchend', dragEnd);
+
+        function dragStart(e) {
+            initialX = (e.type === 'touchstart' ? e.touches[0].clientX : e.clientX) - xOffset;
+            initialY = (e.type === 'touchstart' ? e.touches[0].clientY : e.clientY) - yOffset;
+
+            if (e.target === header || e.target.parentNode === header) {
+                isDragging = true;
+            }
+        }
+
+        function drag(e) {
+            if (isDragging) {
+                e.preventDefault();
+                currentX = (e.type === 'touchmove' ? e.touches[0].clientX : e.clientX) - initialX;
+                currentY = (e.type === 'touchmove' ? e.touches[0].clientY : e.clientY) - initialY;
+
+                xOffset = currentX;
+                yOffset = currentY;
+
+                setTranslate(currentX, currentY, menu);
+            }
+        }
+
+        function dragEnd(e) {
+            initialX = currentX;
+            initialY = currentY;
+            isDragging = false;
+        }
+
+        function setTranslate(xPos, yPos, el) {
+            el.style.transform = `translate3d(${xPos}px, ${yPos}px, 0) translateX(-50%)`;
+        }
+
+        // 4. Xử lý thu gọn/đóng menu (Demo)
+        const closeBtn = document.getElementById('closeBtn');
+        closeBtn.addEventListener('click', () => {
+            menu.style.display = 'none';
+            setTimeout(() => {
+                alert("Menu đã ẩn. Reset trang để xem lại!");
+            }, 300);
+        });
+    </script>
+</body>
+</html>
